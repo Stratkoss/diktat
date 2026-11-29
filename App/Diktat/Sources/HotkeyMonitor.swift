@@ -16,7 +16,8 @@ final class HotkeyMonitor {
 
     func start() {
         guard monitors.isEmpty else { return }
-        let mask: NSEvent.EventTypeMask = [.flagsChanged, .keyDown]
+        // Clicks and scrolls count as "another key", so Ctrl+click and Ctrl+scroll never record.
+        let mask: NSEvent.EventTypeMask = [.flagsChanged, .keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel]
         if let global = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: { [weak self] event in
             MainActor.assumeIsolated { self?.handle(event) }
         }) { monitors.append(global) }
@@ -34,7 +35,7 @@ final class HotkeyMonitor {
     }
 
     private func handle(_ event: NSEvent) {
-        if event.type == .keyDown { return send(.otherKeyDown) }
+        if event.type != .flagsChanged { return send(.otherKeyDown) }
         let flags = event.modifierFlags
         let control = flags.contains(.control)
         if control && !controlHeld {
