@@ -1,0 +1,94 @@
+import DiktatCore
+import FluidAudio
+import Foundation
+import Observation
+
+/// Hotkey action → recording → local transcription → paste → history.
+@MainActor @Observable
+final class Dictation {
+    enum Phase { case idle, recording, transcribing }
+
+    var phase: Phase = .idle
+    var lastNotice: String?
+
+    private let models: ModelManager
+    @ObservationIgnored private let recorder = Recorder()
+    @ObservationIgnored private var capTask: Task<Void, Never>?
+
+    init(models: ModelManager) {
+        self.models = models
+    }
+
+    func handle(_ action: HotkeyAction) {
+        switch action {
+        case .start: start()
+        case .cancel:
+            guard phase == .recording else { return }
+            capTask?.cancel()
+            _ = recorder.stop()
+            phase = .idle
+        case .finish: finish()
+        }
+    }
+
+    private func start() {
+        guard phase == .idle else { return }
+        // Same keys as the @AppStorage settings; empty UID = system default microphone.
+        let uid = UserDefaults.standard.string(forKey: "micUID")
+        do {
+            try recorder.start(deviceUID: uid?.isEmpty == false ? uid : nil)
+        } catch {
+            lastNotice = "Mikrofon nejde spustit: \(error.localizedDescription)"
+            return
+        }
+        phase = .recording
+        capTask = Task { [weak self] in
+            guard (try? await Task.sleep(for: .seconds(Recorder.maxDuration))) != nil else { return }
+            self?.finish()
+        }
+    }
+
+    private func finish() {
+        guard phase == .recording else { return }
+        capTask?.cancel()
+        let samples = recorder.stop()
+        // Below the model's minimum there is nothing to transcribe; the model would only throw.
+        guard let asr = models.asr,
+              samples.count >= ASRConstants.minimumRequiredSamples(forSampleRate: 16_000)
+        else {
+            phase = .idle
+            return
+        }
+        phase = .transcribing
+        Task {
+            defer { phase = .idle }
+            do {
+                var state = TdtDecoderState.make(decoderLayers: await asr.decoderLayerCount)
+                let raw = try await asr.transcribe(samples, decoderState: &state, language: .czech).text
+                deliver(raw: raw, samples: samples)
+            } catch {
+                lastNotice = "Přepis selhal: \(error.localizedDescription)"
+            }
+        }
+    }
+
+    private func deliver(raw: String, samples: [Float]) {
+        let vocabulary = (try? readJSON([VocabularyEntry].self, from: Paths.vocabulary, default: [])) ?? []
+        guard let text = finalText(raw: raw, vocabulary: vocabulary) else { return }
+
+        switch Paster.paste(text) {
+        case .pasted: lastNotice = nil
+        case .blockedSecureInput: lastNotice = "Zabezpečené pole – text nevložen, je v historii."
+        }
+
+        guard UserDefaults.standard.object(forKey: "saveHistory") as? Bool ?? true else { return }
+        let recording = Recording(
+            id: UUID(), date: Date(), duration: Double(samples.count) / 16_000,
+            rawText: raw, text: text, verified: false)
+        do {
+            try HistoryStore(directory: Paths.history).add(recording, wav: wavData(samples: samples))
+        } catch {
+            lastNotice = "Historie se neuložila: \(error.localizedDescription)"
+        }
+    }
+}
