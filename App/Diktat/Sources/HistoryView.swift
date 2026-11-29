@@ -19,8 +19,8 @@ struct HistoryView: View {
         VStack(spacing: 0) {
             header
             Divider()
-            // HSplitView, not NavigationSplitView: this view sits inside the main window's split view.
-            HSplitView {
+            // Plain HStack with a fixed list width; NavigationSplitView cannot nest inside the main window's split view.
+            HStack(spacing: 0) {
                 List(visible, selection: $selection) { RecordingRow(recording: $0) }
                     .overlay {
                         if recordings.isEmpty {
@@ -31,7 +31,8 @@ struct HistoryView: View {
                                                    description: Text("Nová diktování se objeví tady."))
                         }
                     }
-                    .frame(minWidth: 220, idealWidth: 260, maxWidth: 380)
+                    .frame(width: 280)
+                Divider()
                 Group {
                     if let recording = recordings.first(where: { $0.id == selection }) {
                         // .id resets the draft (and player) when the selection changes.
@@ -41,8 +42,9 @@ struct HistoryView: View {
                         Text("Vyber nahrávku vlevo.").foregroundStyle(.secondary)
                     }
                 }
-                .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            .frame(maxHeight: .infinity)
         }
         .toolbar {
             Picker("Zobrazit", selection: $showAll) {
@@ -67,7 +69,7 @@ struct HistoryView: View {
                 Text("Ověřování").font(.title2.bold())
                 Text("Poslechni si nahrávku, oprav chyby v textu a potvrď. Ověřené nahrávky slouží k tréninku a k výpočtu chybovosti.")
                     .font(.callout).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(2)  // never fixedSize here: measured narrow, it grew ~1400 pt and pushed the window content off screen
             }
             Spacer(minLength: 12)
             if !recordings.isEmpty {
