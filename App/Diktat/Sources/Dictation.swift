@@ -1,3 +1,4 @@
+import AppKit
 import DiktatCore
 import FluidAudio
 import Foundation
@@ -25,7 +26,7 @@ final class Dictation {
         case .cancel:
             guard phase == .recording else { return }
             capTask?.cancel()
-            _ = recorder.stop()
+            _ = try? recorder.stop()
             phase = .idle
         case .finish: finish()
         }
@@ -51,7 +52,14 @@ final class Dictation {
     private func finish() {
         guard phase == .recording else { return }
         capTask?.cancel()
-        let samples = recorder.stop()
+        let samples: [Float]
+        do {
+            samples = try recorder.stop()
+        } catch {
+            lastNotice = "Přepis selhal: \(error.localizedDescription)"
+            phase = .idle
+            return
+        }
         // Below the model's minimum there is nothing to transcribe; the model would only throw.
         guard let asr = models.asr,
               samples.count >= ASRConstants.minimumRequiredSamples(forSampleRate: 16_000)
@@ -76,12 +84,19 @@ final class Dictation {
         let vocabulary = (try? readJSON([VocabularyEntry].self, from: Paths.vocabulary, default: [])) ?? []
         guard let text = finalText(raw: raw, vocabulary: vocabulary) else { return }
 
+        let saveHistory = UserDefaults.standard.object(forKey: "saveHistory") as? Bool ?? true
         switch Paster.paste(text) {
         case .pasted: lastNotice = nil
-        case .blockedSecureInput: lastNotice = "Zabezpečené pole – text nevložen, je v historii."
+        case .blockedSecureInput where saveHistory:
+            lastNotice = "Zabezpečené pole – text nevložen, je v historii."
+        case .blockedSecureInput:
+            // Nowhere else to keep it, so the clipboard is deliberately not restored.
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(text, forType: .string)
+            lastNotice = "Zabezpečené pole – text nevložen, je ve schránce."
         }
 
-        guard UserDefaults.standard.object(forKey: "saveHistory") as? Bool ?? true else { return }
+        guard saveHistory else { return }
         let recording = Recording(
             id: UUID(), date: Date(), duration: Double(samples.count) / 16_000,
             rawText: raw, text: text, verified: false)

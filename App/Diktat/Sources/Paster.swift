@@ -22,6 +22,7 @@ enum Paster {
         pasteboard.setString(text, forType: .string)
         let ours = pasteboard.changeCount
 
+        // shortcut: key code 9 is the physical V position (QWERTY/QWERTZ); Dvorak-style layouts won't paste, map via the layout if users ask
         for keyDown in [true, false] {
             let event = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: keyDown)
             event?.flags = .maskCommand  // exactly ⌘, so a modifier still held by the user can't leak in

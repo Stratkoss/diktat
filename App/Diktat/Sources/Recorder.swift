@@ -25,7 +25,7 @@ final class Recorder {
     private let captured = OSAllocatedUnfairLock(initialState: [Float]())
 
     func start(deviceUID: String?) throws {
-        _ = stop()
+        _ = try? stop()
         let engine = AVAudioEngine()
         let input = engine.inputNode
         if let deviceUID, var device = Self.deviceID(forUID: deviceUID), let unit = input.audioUnit {
@@ -53,14 +53,14 @@ final class Recorder {
         self.engine = engine
     }
 
-    /// Returns 16 kHz mono samples (empty when nothing was recorded).
-    func stop() -> [Float] {
+    /// Returns 16 kHz mono samples (empty when nothing was recorded). The engine is torn down even when conversion throws.
+    func stop() throws -> [Float] {
         guard let engine else { return [] }
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
         self.engine = nil
         let samples = captured.withLock { all in defer { all = [] }; return all }
-        return (try? AudioConverter().resample(samples, from: sampleRate)) ?? []
+        return try AudioConverter().resample(samples, from: sampleRate)
     }
 
     /// Unknown UID (device unplugged) → nil, so the system default microphone is used.
