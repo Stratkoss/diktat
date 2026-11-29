@@ -5,6 +5,7 @@ struct DiktatApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var models: ModelManager
     @State private var dictation: Dictation
+    @State private var navigation = MainNavigation()
 
     init() {
         let models = ModelManager()
@@ -14,15 +15,14 @@ struct DiktatApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            MenuContent(dictation: dictation)
+            MenuContent(dictation: dictation, navigation: navigation)
         } label: {
             MenuBarIcon(models: models, dictation: dictation, delegate: delegate)
         }
 
         Window("Oprávnění a model", id: "onboarding") { OnboardingView(models: models) }
             .windowResizability(.contentSize)
-        Window("Diktat", id: "history") { MainView(dictation: dictation) }
-        Window("Slovník", id: "vocabulary") { VocabularyView() }
+        Window("Diktat", id: "history") { MainView(dictation: dictation, navigation: navigation) }
         Settings { SettingsView(dictation: dictation) }  // ⌘, and the app menu
         Window("O aplikaci", id: "about") { AboutView() }
             .windowResizability(.contentSize)
@@ -90,6 +90,7 @@ private struct MenuBarIcon: View {
 
 private struct MenuContent: View {
     let dictation: Dictation
+    let navigation: MainNavigation
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
 
@@ -98,8 +99,9 @@ private struct MenuContent: View {
             Text(notice)
             Divider()
         }
-        Button("Ověřování a statistiky…") { show("history") }
-        Button("Slovník…") { show("vocabulary") }
+        Button("Otevřít Diktat") { show(.overview) }
+        Button("Ověřování…") { show(.verify) }
+        Button("Slovník…") { show(.vocabulary) }
         Button("Nastavení…") {
             openSettings()
             NSApp.activate()
@@ -109,6 +111,11 @@ private struct MenuContent: View {
         Divider()
         Button("Ukončit") { NSApp.terminate(nil) }
             .keyboardShortcut("q")
+    }
+
+    private func show(_ section: MainSection) {
+        navigation.section = section
+        show("history")
     }
 
     private func show(_ id: String) {

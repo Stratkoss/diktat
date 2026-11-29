@@ -14,7 +14,8 @@ struct HistoryView: View {
     private var visible: [Recording] { showAll ? recordings : recordings.filter { !$0.verified } }
 
     var body: some View {
-        NavigationSplitView {
+        // HSplitView, not NavigationSplitView: this view sits inside the main window's split view.
+        HSplitView {
             List(visible, selection: $selection) { r in
                 VStack(alignment: .leading, spacing: 2) {
                     HStack {
@@ -34,8 +35,8 @@ struct HistoryView: View {
                     Text("Všechno je ověřené.").foregroundStyle(.secondary)
                 }
             }
-            .navigationSplitViewColumnWidth(min: 220, ideal: 280)
-        } detail: {
+            .frame(minWidth: 220, idealWidth: 280, maxWidth: 420)
+            Group {
             if let recording = recordings.first(where: { $0.id == selection }) {
                 // .id resets the draft (and player) when the selection changes.
                 RecordingDetail(recording: recording, store: store, onSave: save, onDelete: delete)
@@ -43,6 +44,8 @@ struct HistoryView: View {
             } else {
                 Text("Vyber nahrávku.").foregroundStyle(.secondary)
             }
+            }
+            .frame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
         }
         .toolbar {
             Picker("Zobrazit", selection: $showAll) {

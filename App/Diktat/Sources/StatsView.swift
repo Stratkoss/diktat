@@ -123,7 +123,7 @@ struct StatsView: View {
     }
 }
 
-private struct Tile: View {
+struct Tile: View {
     let title: String
     let value: String
     let caption: String

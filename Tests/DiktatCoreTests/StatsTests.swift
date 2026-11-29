@@ -40,6 +40,7 @@ private func rec(_ day: Int, _ raw: String, _ text: String, verified: Bool, dura
     #expect(s.totalDuration == 30)
     #expect(s.verifiedDuration == 20)
     #expect(s.errors == WordErrors(errors: 1, referenceWords: 6))
+    #expect(s.words == 4 + 2 + 3)
 }
 
 @Test func dailyStatsGroupByDayOldestFirst() {
@@ -52,6 +53,8 @@ private func rec(_ day: Int, _ raw: String, _ text: String, verified: Bool, dura
     ]
     let days = dailyStats(recordings, calendar: calendar)
     #expect(days.map(\.count) == [2, 1])
+    #expect(days.map(\.words) == [3, 1])
+    #expect(days.map(\.duration) == [20, 10])
     #expect(days.map(\.day) == [Date(timeIntervalSince1970: 0), Date(timeIntervalSince1970: 86_400)])
     #expect(days[0].errors == WordErrors(errors: 1, referenceWords: 2))
     #expect(days[1].errors == WordErrors(errors: 0, referenceWords: 1))

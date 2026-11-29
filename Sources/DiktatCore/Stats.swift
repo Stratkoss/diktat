@@ -19,7 +19,7 @@ public struct WordErrors: Equatable, Sendable {
 }
 
 /// Lowercased whitespace tokens with punctuation trimmed from their ends ("funguje." = "funguje", "2.0" stays).
-func words(_ text: String) -> [String] {
+func normalizedWords(_ text: String) -> [String] {
     text.lowercased()
         .split(whereSeparator: \.isWhitespace)
         .map { $0.trimmingCharacters(in: .punctuationCharacters.union(.symbols)) }
@@ -28,7 +28,7 @@ func words(_ text: String) -> [String] {
 
 /// Word-level Levenshtein distance.
 public func wordErrors(reference: String, hypothesis: String) -> WordErrors {
-    let ref = words(reference), hyp = words(hypothesis)
+    let ref = normalizedWords(reference), hyp = normalizedWords(hypothesis)
     var previous = Array(0...hyp.count)
     for (i, r) in ref.enumerated() {
         var current = [i + 1] + Array(repeating: 0, count: hyp.count)
@@ -46,12 +46,15 @@ public struct HistoryStats: Equatable, Sendable {
     public var verifiedCount = 0
     public var totalDuration: TimeInterval = 0
     public var verifiedDuration: TimeInterval = 0
+    /// Words in the final (corrected) texts.
+    public var words = 0
     public var errors = WordErrors(errors: 0, referenceWords: 0)
 
     public init(_ recordings: [Recording]) {
         for r in recordings {
             count += 1
             totalDuration += r.duration
+            words += normalizedWords(r.text).count
             guard r.verified else { continue }
             verifiedCount += 1
             verifiedDuration += r.duration
@@ -63,6 +66,8 @@ public struct HistoryStats: Equatable, Sendable {
 public struct DayStats: Equatable, Sendable {
     public var day: Date
     public var count: Int
+    public var duration: TimeInterval
+    public var words: Int
     public var errors: WordErrors
 }
 
@@ -71,7 +76,7 @@ public func dailyStats(_ recordings: [Recording], calendar: Calendar = .current)
     Dictionary(grouping: recordings) { calendar.startOfDay(for: $0.date) }
         .map { day, group in
             let s = HistoryStats(group)
-            return DayStats(day: day, count: s.count, errors: s.errors)
+            return DayStats(day: day, count: s.count, duration: s.totalDuration, words: s.words, errors: s.errors)
         }
         .sorted { $0.day < $1.day }
 }

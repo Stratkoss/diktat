@@ -24,11 +24,13 @@ is on disk, Diktat works with networking turned off. See [Verify it yourself](#v
   current-host-only and transient (the [nspasteboard.org](http://nspasteboard.org) types), so
   Universal Clipboard and clipboard managers that respect those markers should skip it.
 - **Dock window**: Diktat sits in the Dock and the menu bar. Clicking the Dock icon opens
-  the main window with two tabs:
+  the main window with a sidebar:
+  - **Overview** ("Přehled"): total dictations, minutes spoken and words dictated (with today's
+    numbers), your speaking rate, shortcuts to everything else and the latest dictations.
   - **Verification** ("Ověřování"): every dictation is saved with its audio and the model's
     transcript. Play it back, correct the text, then "Ověřit a další" (⌘↩) marks it verified
     and moves to the next unverified one. Delete one or all recordings.
-  - **Statistics** ("Statistiky"): dictations, verified audio for training, and the model's
+  - **Vocabulary** ("Slovník") and **Statistics** ("Statistiky"): dictations, verified audio for training, and the model's
     word error rate (WER). WER compares the model's raw transcript with your corrected text,
     word by word, ignoring case and punctuation, over verified recordings only. Charts per day.
 - **Vocabulary**: a "model writes → I want" replacement table for names, companies and terms.
