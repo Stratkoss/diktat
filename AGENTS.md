@@ -25,6 +25,7 @@ Systémové věci (klávesa, mikrofon, FluidAudio, schránka, okna) jsou v aplik
 - Žádné síťové API (`URLSession`, `URLRequest`, `NWConnection`, `import Network`, `AsrModels.load(`, `ModelHub`, `downloadAndLoad`, …). Model se při startu načítá jen `AsrModels.loadLocal`. Zakázaná slova nepsat ani do komentářů (skript je hledá textově).
 - Diktovaný text do schránky jen přes `Paster.putOnClipboard` (current-host-only + transient).
 - Nikdy neztratit text, opravy ani slovník: poškozený JSON se zálohuje, ne přepíše.
+- Každá nahrávka nese `model` (kdo vytvořil `rawText`). Při změně modelu změnit `ModelManager.version` i `modelName` zároveň, jinak se smíchají statistiky. Staré záznamy bez pole se čtou jako `parakeet-ultra`.
 - `HistoryStore` volat jen z main actoru (read-modify-write).
 - UI texty česky, Swift 6 language mode.
 

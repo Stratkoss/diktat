@@ -113,7 +113,7 @@ final class Dictation {
         guard saveHistory else { return }
         let recording = Recording(
             id: UUID(), date: Date(), duration: Double(samples.count) / 16_000,
-            rawText: raw, text: text, verified: false)
+            rawText: raw, text: text, verified: false, model: ModelManager.modelName)
         do {
             try HistoryStore(directory: Paths.history).add(recording, wav: wavData(samples: samples))
             historyDidChange()

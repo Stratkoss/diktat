@@ -7,14 +7,33 @@ public struct Recording: Codable, Identifiable, Equatable, Sendable {
     public let rawText: String
     public var text: String
     public var verified: Bool
+    /// The model that produced `rawText`, so error rates of different models never mix.
+    public let model: String
 
-    public init(id: UUID, date: Date, duration: TimeInterval, rawText: String, text: String, verified: Bool) {
+    /// Recordings saved before `model` existed were all transcribed by this model; the app never used another.
+    public static let legacyModel = "parakeet-ultra"
+
+    public init(id: UUID, date: Date, duration: TimeInterval, rawText: String, text: String, verified: Bool, model: String) {
         self.id = id
         self.date = date
         self.duration = duration
         self.rawText = rawText
         self.text = text
         self.verified = verified
+        self.model = model
+    }
+
+    private enum CodingKeys: String, CodingKey { case id, date, duration, rawText, text, verified, model }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        date = try c.decode(Date.self, forKey: .date)
+        duration = try c.decode(TimeInterval.self, forKey: .duration)
+        rawText = try c.decode(String.self, forKey: .rawText)
+        text = try c.decode(String.self, forKey: .text)
+        verified = try c.decode(Bool.self, forKey: .verified)
+        model = try c.decodeIfPresent(String.self, forKey: .model) ?? Self.legacyModel
     }
 }
 

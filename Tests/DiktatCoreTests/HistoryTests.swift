@@ -9,7 +9,7 @@ private func makeStore() throws -> (HistoryStore, URL) {
 }
 
 private func rec(_ seconds: TimeInterval, text: String = "ahoj") -> Recording {
-    Recording(id: UUID(), date: Date(timeIntervalSince1970: seconds), duration: 1.5, rawText: "ahoj", text: text, verified: false)
+    Recording(id: UUID(), date: Date(timeIntervalSince1970: seconds), duration: 1.5, rawText: "ahoj", text: text, verified: false, model: "m")
 }
 
 @Test func addLoadRoundTrip() throws {
@@ -109,4 +109,18 @@ private func rec(_ seconds: TimeInterval, text: String = "ahoj") -> Recording {
     #expect(try store.load() == [])
     let names = try FileManager.default.contentsOfDirectory(atPath: dir.path)
     #expect(names.contains { $0.hasPrefix("index.corrupt-") && $0.hasSuffix(".json") })
+}
+
+@Test func recordingWithoutModelDecodesAsLegacyModel() throws {
+    let json = #"[{"id":"3F2C0000-0000-0000-0000-000000000000","date":0,"duration":1,"rawText":"a","text":"a","verified":true}]"#
+    let r = try JSONDecoder().decode([Recording].self, from: Data(json.utf8))
+    #expect(r.first?.model == "parakeet-ultra")
+}
+
+@Test func modelSurvivesRoundTrip() throws {
+    let (store, dir) = try makeStore()
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let r = Recording(id: UUID(), date: Date(timeIntervalSince1970: 1), duration: 1, rawText: "a", text: "a", verified: false, model: "whisper-x")
+    try store.add(r, wav: Data())
+    #expect(try store.load().first?.model == "whisper-x")
 }

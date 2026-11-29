@@ -5,6 +5,8 @@ import Observation
 @MainActor @Observable
 final class ModelManager {
     static let version: AsrModelVersion = .ultra  // docs/model-choice.md
+    /// Stored with every recording; change together with `version`.
+    static let modelName = "parakeet-ultra"
 
     enum State: Equatable {
         case missing, downloading(Double), loading, ready, failed(String)

@@ -138,7 +138,10 @@ private struct RecordingDetail: View {
                 Button(player?.isPlaying == true ? "Zastavit" : "Přehrát", action: togglePlay)
                 if let playError { Text(playError).foregroundStyle(.red).font(.caption) }
             }
-            Text("Původní přepis").font(.headline)
+            HStack(alignment: .firstTextBaseline) {
+                Text("Původní přepis").font(.headline)
+                Text("model \(recording.model)").font(.caption).foregroundStyle(.secondary)
+            }
             Text(recording.rawText).textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text("Opravený text").font(.headline)

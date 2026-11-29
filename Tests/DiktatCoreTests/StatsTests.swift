@@ -25,7 +25,7 @@ import Foundation
 
 private func rec(_ day: Int, _ raw: String, _ text: String, verified: Bool, duration: TimeInterval = 10) -> Recording {
     Recording(id: UUID(), date: Date(timeIntervalSince1970: TimeInterval(day) * 86_400 + 3_600), duration: duration,
-              rawText: raw, text: text, verified: verified)
+              rawText: raw, text: text, verified: verified, model: "m")
 }
 
 @Test func statsCountOnlyVerifiedForErrorRate() {

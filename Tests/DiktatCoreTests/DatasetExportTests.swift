@@ -9,7 +9,7 @@ private func makeStore() throws -> (HistoryStore, URL) {
 }
 
 private func rec(_ seconds: TimeInterval, text: String = "opraveno", verified: Bool = true) -> Recording {
-    Recording(id: UUID(), date: Date(timeIntervalSince1970: seconds), duration: 1.5, rawText: "surový", text: text, verified: verified)
+    Recording(id: UUID(), date: Date(timeIntervalSince1970: seconds), duration: 1.5, rawText: "surový", text: text, verified: verified, model: "m")
 }
 
 private func manifestLines(_ dest: URL) throws -> [String] {
