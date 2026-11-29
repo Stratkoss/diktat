@@ -82,7 +82,7 @@ You should not have to trust this README. Four ways to check:
    and FluidAudio's `downloadAndLoad`, `loadWithAutoRecovery`, `AsrModels.load(` and `ModelHub`.
    It also fails if it cannot read a source file. Only
    `App/Diktat/Sources/ModelManager.swift` may call `AsrModels.download`, and only from the
-   setup button. CI runs it on every push.
+   setup button. CI runs it on every push to `main` and on pull requests.
 
    ```sh
    scripts/check-no-network.sh            # or: make check-network
