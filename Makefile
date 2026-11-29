@@ -1,4 +1,4 @@
-.PHONY: all help test build-app run-app xcodegen
+.PHONY: all help test check-network build-app run-app xcodegen
 
 DEVELOPER_DIR_XCODE = /Applications/Xcode.app/Contents/Developer
 APP_DERIVED_DATA = App/DerivedData
@@ -6,6 +6,7 @@ APP_DERIVED_DATA = App/DerivedData
 help:
 	@echo "Cíle:"
 	@echo "  make test       testy balíčku DiktatCore (swift test)"
+	@echo "  make check-network  ověří, že kód nevolá síť mimo stažení modelu"
 	@echo "  make xcodegen   vygeneruje App/Diktat.xcodeproj z App/project.yml"
 	@echo "  make build-app  sestaví aplikaci (Debug)"
 	@echo "  make run-app    spustí sestavenou aplikaci"
@@ -15,6 +16,9 @@ all: test build-app
 
 test:
 	DEVELOPER_DIR=$(DEVELOPER_DIR_XCODE) swift test
+
+check-network:
+	scripts/check-no-network.sh
 
 xcodegen:
 	brew list xcodegen >/dev/null 2>&1 || brew install xcodegen

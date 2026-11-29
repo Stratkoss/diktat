@@ -45,3 +45,37 @@ Pravidlo: nižší FLEURS WER vyhrává; rozdíl ≤ 0,5 p. b. → `ultra`.
 `ultra` má nižší WER o 1,83 p. b. (nad prahem) a je i rychlejší (RTFx 192 vs. 179).
 
 **Volba: `.ultra`** (hodnota pro `ModelManager.version` v Task 7).
+
+## Síť a FluidAudio
+
+### 2026-11-29 – statický audit: načtení a přepis bez sítě
+- Rozhodnuto: cesta, kterou Diktat používá po stažení modelu, nevolá síť. Vydání není blokované.
+- Proč: audit zdrojáků FluidAudio `v0.18.5` (cesty níže jsou relativní k `Sources/FluidAudio/`):
+  - `AsrModels.modelsExist(at:version:)` (`ASR/Parakeet/SlidingWindow/TDT/AsrModels.swift:886`) →
+    `ModelCache.isCacheComplete` (`Shared/Download/ModelCache.swift:446`): jen kontrola souborů.
+    `defaultCacheDirectory(for:)` (`AsrModels.swift:942`) → `MLModelConfigurationUtils.defaultModelsDirectory`
+    (`Shared/MLModelConfigurationUtils.swift:37`): jen složení cesty
+    `~/Library/Application Support/FluidAudio/Models/parakeet-ultra`.
+  - `AsrModels.loadLocal(from:version:)` (`AsrModels.swift:383–431`): `checkPlatformSupport` (:274),
+    `defaultConfiguration` (:698), `resolvedEncoderComputeUnits` (:223), `getModelFileNames` (:320),
+    `MLModel(contentsOf:)` z lokálních souborů (chybějící soubor → `modelNotFound`, nic se nestahuje),
+    `parseVocabulary` (:614, `Data(contentsOf:)` lokálního JSON), `AsrModels.init` (:117). Žádný `ModelHub`.
+  - Pro srovnání `AsrModels.load(from:)` (`AsrModels.swift:455`) volá `ModelHub.loadModels` (:479, :518,
+    :534, :575), který umí chybějící nebo poškozené bundly stáhnout znovu. Proto ho Diktat nepoužívá
+    a `scripts/check-no-network.sh` zakazuje `AsrModels.load(` i `ModelHub`.
+  - `AsrManager.init(config:models:)` (`ASR/Parakeet/SlidingWindow/TDT/AsrManager.swift:96`): `AudioConverter`,
+    předehřátí `sharedMLArrayCache`, `progressEmitter.ensureSession()`; vše lokální.
+    `loadModels(_:)` (:196) jen přiřadí modely a slovník.
+  - `transcribe(_:decoderState:language:)` pro `[Float]` (`AsrManager.swift:549`) →
+    `transcribeWithState` (`AsrManager+Transcription.swift:5`) → dekodér TDT v `TDT/Decoder/`.
+  - `grep -rnE 'ModelHub|HFClient|FileDownloader|AssetDownloader|ModelRegistry|HFTreeLister|DownloadConfig|RetryPolicy|CtcModels|ParakeetLanguageModels|URLSession|URLRequest|NWConnection|import Network|NSURLConnection|AsrModels\.(load|download)|downloadAndLoad|loadWithAutoRecovery|loadFromCache|https?:' ASR/Parakeet/SlidingWindow/TDT`
+    najde výskyty jen v `AsrModels.swift` uvnitř `load`/`download`, mimo cestu `loadLocal`. Kód v `TDT/`
+    nesahá na `CustomVocabulary/` (jediná síťová část `SlidingWindow/` je `CtcModels.swift`).
+  - Ve `Shared/*.swift` (mimo `Shared/Download/`) má `URLSession` jen `AssetDownloader.swift`, který
+    používají jen moduly TTS. `AppLogger` (`Shared/AppLogger.swift`) importuje jen `Foundation` a `OSLog`.
+  - Telemetrie ani analytika ve FluidAudio nejsou (`grep -rniE 'telemetry|analytics|sentry|posthog|mixpanel|crashlytics'`
+    najde jen název složky `analytics` uvnitř bundlů CoreML).
+- Zamítnuto: spoléhat jen na dokumentaci FluidAudio. Statický audit je ověřitelný, dokumentace ne.
+- Revidovat, když: se změní verze FluidAudio v `App/project.yml`, nebo když Diktat začne volat jiné API
+  FluidAudio (např. zvýhodnění slov přes CTC). Pak audit zopakovat a ověřit živě přes `nettop -p Diktat`
+  s vypnutou Wi-Fi během tří diktování (zatím neprovedeno, dělá uživatel).
