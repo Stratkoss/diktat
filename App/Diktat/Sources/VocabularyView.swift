@@ -11,6 +11,8 @@ struct VocabularyView: View {
     @State private var rows: [Row] = []
     @State private var selection: Row.ID?
     @State private var error: String?
+    // False until a load succeeds; guards save() so an unread file is never overwritten.
+    @State private var loaded = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -20,6 +22,13 @@ struct VocabularyView: View {
                 }
                 TableColumn("Chci") { row in
                     TextField("", text: binding(row.id, \.to)).labelsHidden()
+                }
+            }
+            .disabled(!loaded)
+            if !loaded {
+                HStack {
+                    Text("Slovník se nepodařilo načíst, úpravy jsou vypnuté.").foregroundStyle(.red)
+                    Button("Zkusit znovu", action: load)
                 }
             }
             Text("Každý tvar zvlášť (Stratil, Stratilovi…). Shoda na celé slovo, bez ohledu na velikost písmen.")
@@ -38,20 +47,24 @@ struct VocabularyView: View {
                 }
                 .disabled(selection == nil)
             }
+            .disabled(!loaded)
         }
         .padding()
         .frame(minWidth: 460, minHeight: 320)
-        .onAppear {
-            do {
-                rows = try readJSON([VocabularyEntry].self, from: Paths.vocabulary, default: [])
-                    .map { Row(from: $0.from, to: $0.to) }
-            } catch {
-                self.error = error.localizedDescription
-            }
-        }
+        .onAppear(perform: load)
         .alert("Chyba", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
         } message: {
             Text(error ?? "")
+        }
+    }
+
+    private func load() {
+        do {
+            rows = try readJSON([VocabularyEntry].self, from: Paths.vocabulary, default: [])
+                .map { Row(from: $0.from, to: $0.to) }
+            loaded = true
+        } catch {
+            self.error = error.localizedDescription
         }
     }
 
@@ -67,6 +80,7 @@ struct VocabularyView: View {
 
     // Empty rows are saved too; applyVocabulary ignores them at use time.
     private func save() {
+        guard loaded else { return }
         do { try writeJSON(rows.map { VocabularyEntry(from: $0.from, to: $0.to) }, to: Paths.vocabulary) } catch {
             self.error = error.localizedDescription
         }
