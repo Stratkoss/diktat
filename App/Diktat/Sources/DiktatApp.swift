@@ -35,10 +35,12 @@ private struct MenuBarIcon: View {
     let dictation: Dictation
     @Environment(\.openWindow) private var openWindow
     @State private var monitor: HotkeyMonitor?
+    @State private var overlay = RecordingOverlay()
 
     var body: some View {
         icon
             .accessibilityLabel("Diktat")
+            .onChange(of: dictation.phase) { _, phase in overlay.update(phase) }
             .task {
                 if monitor == nil {
                     let monitor = HotkeyMonitor { [models, dictation, openWindow] action in
