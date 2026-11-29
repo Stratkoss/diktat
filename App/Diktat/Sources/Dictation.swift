@@ -95,8 +95,7 @@ final class Dictation {
             lastNotice = "Zabezpečené pole – text nevložen, je v historii."
         case .blockedSecureInput:
             // Nowhere else to keep it, so the clipboard is deliberately not restored.
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(text, forType: .string)
+            Paster.putOnClipboard(text)
             lastNotice = "Zabezpečené pole – text nevložen, je ve schránce."
         }
         // After the paste outcome, which would otherwise clear it.
