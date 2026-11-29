@@ -18,10 +18,10 @@ struct VocabularyView: View {
         VStack(alignment: .leading, spacing: 8) {
             Table(rows, selection: $selection) {
                 TableColumn("Model napíše") { row in
-                    TextField("", text: binding(row.id, \.from)).labelsHidden()
+                    TextField("Model napíše", text: binding(row.id, \.from)).labelsHidden()
                 }
                 TableColumn("Chci") { row in
-                    TextField("", text: binding(row.id, \.to)).labelsHidden()
+                    TextField("Chci", text: binding(row.id, \.to)).labelsHidden()
                 }
             }
             .disabled(!loaded)

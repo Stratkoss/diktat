@@ -175,7 +175,8 @@ private struct RecordingDetail: View {
     private var errorRate: some View {
         let e = wordErrors(reference: text, hypothesis: recording.rawText)
         let rate = e.rate.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "–"
-        return Text("Chybovost modelu: \(rate) (\(e.errors) chyb na \(e.referenceWords) slov)")
+        let detail = czechCount(e.errors, "chyba", "chyby", "chyb") + " na " + czechCount(e.referenceWords, "slovo", "slova", "slov")
+        return Text("Chybovost modelu: \(rate) (\(detail))")
             .font(.callout.monospacedDigit())
             .foregroundStyle(.secondary)
     }

@@ -75,3 +75,8 @@ public func dailyStats(_ recordings: [Recording], calendar: Calendar = .current)
         }
         .sorted { $0.day < $1.day }
 }
+
+/// Czech count phrase: 1 chyba, 2–4 chyby, 0 or 5+ chyb.
+public func czechCount(_ n: Int, _ one: String, _ few: String, _ many: String) -> String {
+    "\(n) " + (n == 1 ? one : (2...4).contains(n) ? few : many)
+}

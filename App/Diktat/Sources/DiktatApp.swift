@@ -23,10 +23,13 @@ struct DiktatApp: App {
             .windowResizability(.contentSize)
         Window("Diktat", id: "history") { MainView(dictation: dictation) }
         Window("Slovník", id: "vocabulary") { VocabularyView() }
-        Window("Nastavení", id: "settings") { SettingsView(dictation: dictation) }
-            .windowResizability(.contentSize)
+        Settings { SettingsView(dictation: dictation) }  // ⌘, and the app menu
         Window("O aplikaci", id: "about") { AboutView() }
             .windowResizability(.contentSize)
+            .commands {
+                // The standard About panel would drop the model attribution CC BY 4.0 requires.
+                CommandGroup(replacing: .appInfo) { AboutCommand() }
+            }
     }
 }
 
@@ -88,6 +91,7 @@ private struct MenuBarIcon: View {
 private struct MenuContent: View {
     let dictation: Dictation
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         if let notice = dictation.lastNotice {
@@ -96,7 +100,10 @@ private struct MenuContent: View {
         }
         Button("Ověřování a statistiky…") { show("history") }
         Button("Slovník…") { show("vocabulary") }
-        Button("Nastavení…") { show("settings") }
+        Button("Nastavení…") {
+            openSettings()
+            NSApp.activate()
+        }
         Button("Nastavení oprávnění…") { show("onboarding") }
         Button("O aplikaci") { show("about") }
         Divider()
@@ -107,5 +114,16 @@ private struct MenuContent: View {
     private func show(_ id: String) {
         openWindow(id: id)
         NSApp.activate()
+    }
+}
+
+private struct AboutCommand: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("O aplikaci Diktat") {
+            openWindow(id: "about")
+            NSApp.activate()
+        }
     }
 }

@@ -56,3 +56,8 @@ private func rec(_ day: Int, _ raw: String, _ text: String, verified: Bool, dura
     #expect(days[0].errors == WordErrors(errors: 1, referenceWords: 2))
     #expect(days[1].errors == WordErrors(errors: 0, referenceWords: 1))
 }
+
+@Test func czechPlurals() {
+    #expect([0, 1, 2, 4, 5, 22].map { czechCount($0, "chyba", "chyby", "chyb") }
+        == ["0 chyb", "1 chyba", "2 chyby", "4 chyby", "5 chyb", "22 chyb"])
+}

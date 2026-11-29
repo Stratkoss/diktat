@@ -5,13 +5,13 @@ import SwiftUI
 struct StatsView: View {
     let dictation: Dictation
     private let store = HistoryStore(directory: Paths.history)
-    @State private var recordings: [Recording] = []
+    // Computed once per reload, not per body pass: hovering a chart re-renders this view.
+    @State private var stats = HistoryStats([])
+    @State private var days: [DayStats] = []
     @State private var loadError: String?
     @State private var selectedDay: Date?
 
     var body: some View {
-        let stats = HistoryStats(recordings)
-        let days = dailyStats(recordings)
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 if let loadError { Text(loadError).foregroundStyle(.red) }
@@ -21,7 +21,7 @@ struct StatsView: View {
                          caption: duration(stats.verifiedDuration) + " k tréninku (cíl 5 h)")
                     Tile(title: "Chybovost modelu (WER)", value: percent(stats.errors.rate),
                          caption: stats.errors.referenceWords > 0
-                            ? "\(stats.errors.errors) chyb na \(stats.errors.referenceWords) slov"
+                            ? errorsText(stats.errors)
                             : "Ověř pár nahrávek a ukáže se.")
                 }
                 Text("Chybovost se počítá jen z ověřených nahrávek: porovnává přepis modelu (před slovníkem) s tvým opraveným textem po slovech, bez ohledu na velká písmena a interpunkci.")
@@ -62,7 +62,7 @@ struct StatsView: View {
                                     RuleMark(x: .value("Den", d.day, unit: .day))
                                         .foregroundStyle(.secondary.opacity(0.3))
                                         .annotation(position: .top, overflowResolution: .init(x: .fit, y: .disabled)) {
-                                            callout(d.day, "\(percent(d.errors.rate)) · \(d.errors.errors) z \(d.errors.referenceWords) slov")
+                                            callout(d.day, "\(percent(d.errors.rate)) · \(errorsText(d.errors))")
                                         }
                                 }
                             }
@@ -84,7 +84,9 @@ struct StatsView: View {
 
     private func reload() {
         do {
-            recordings = try store.load()
+            let recordings = try store.load()
+            stats = HistoryStats(recordings)
+            days = dailyStats(recordings)
             loadError = nil
         } catch {
             loadError = "Historii nejde načíst: \(error.localizedDescription)"
@@ -106,6 +108,10 @@ struct StatsView: View {
         .padding(6)
         .background(.background, in: RoundedRectangle(cornerRadius: 6))
         .overlay(RoundedRectangle(cornerRadius: 6).stroke(.separator))
+    }
+
+    private func errorsText(_ e: WordErrors) -> String {
+        czechCount(e.errors, "chyba", "chyby", "chyb") + " na " + czechCount(e.referenceWords, "slovo", "slova", "slov")
     }
 
     private func percent(_ rate: Double?) -> String {
