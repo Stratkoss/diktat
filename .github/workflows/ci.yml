@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testy DiktatCore
+        run: swift test
+      - name: Self-test kontroly sítě
+        run: scripts/check-no-network.sh --self-test
+      - name: Kontrola sítě
+        run: scripts/check-no-network.sh
