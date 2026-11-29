@@ -99,6 +99,8 @@ final class Dictation {
             lastNotice = "Zabezpečené pole – text nevložen, je ve schránce."
         case .noAccessibility:
             lastNotice = "Chybí oprávnění Zpřístupnění – text je ve schránce."
+        case .noTextField:
+            lastNotice = "Nenašel jsem textové pole – text je ve schránce."
         }
         // After the paste outcome, which would otherwise clear it.
         if let backup = read?.backup { lastNotice = "Soubor byl poškozený, záloha: \(backup.lastPathComponent)" }

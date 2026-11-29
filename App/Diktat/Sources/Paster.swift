@@ -1,7 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 
-enum PasteOutcome { case pasted, blockedSecureInput, noAccessibility }
+enum PasteOutcome { case pasted, blockedSecureInput, noAccessibility, noTextField }
 
 /// Pastes through the clipboard with a synthetic ⌘V, then puts the user's clipboard back.
 @MainActor
@@ -26,6 +26,7 @@ enum Paster {
         }
         putOnClipboard(text)
         let ours = pasteboard.changeCount
+        let editable = focusMayBeEditable()
 
         // shortcut: key code 9 is the physical V position (QWERTY/QWERTZ); Dvorak-style layouts won't paste, map via the layout if users ask
         for keyDown in [true, false] {
@@ -33,6 +34,9 @@ enum Paster {
             event?.flags = .maskCommand  // exactly ⌘, so a modifier still held by the user can't leak in
             event?.post(tap: .cghidEventTap)
         }
+
+        // The ⌘V most likely went nowhere, so the clipboard keeps the text instead of the user's old contents.
+        guard editable else { return .noTextField }
 
         Task {
             try? await Task.sleep(for: .milliseconds(500))
@@ -42,6 +46,22 @@ enum Paster {
             pasteboard.writeObjects(saved)
         }
         return .pasted
+    }
+
+    /// False only when AX names a focused element that is clearly not a text input; no answer counts as editable.
+    private static func focusMayBeEditable() -> Bool {
+        var focused: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(AXUIElementCreateSystemWide(), kAXFocusedUIElementAttribute as CFString, &focused) == .success,
+              let focused, CFGetTypeID(focused) == AXUIElementGetTypeID()
+        else { return true }
+        let element = focused as! AXUIElement
+        var role: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role) == .success,
+              let role = role as? String
+        else { return true }
+        if [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole, "AXSearchField", "AXWebArea"].contains(role) { return true }
+        var settable: DarwinBoolean = false
+        return AXUIElementIsAttributeSettable(element, kAXValueAttribute as CFString, &settable) == .success && settable.boolValue
     }
 
     /// Dictated text only: kept off Universal Clipboard, and marked so clipboard managers skip it (nspasteboard.org).
