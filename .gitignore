@@ -2,3 +2,5 @@
 App/DerivedData/
 App/*.xcodeproj
 .DS_Store
+.worktrees/
+.superpowers/
