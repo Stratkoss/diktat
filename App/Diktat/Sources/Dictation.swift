@@ -36,6 +36,9 @@ final class Dictation {
 
     func historyDidChange() { historyRevision += 1 }
 
+    /// Microphone loudness (RMS) right now; not observed, the overlay polls it every frame.
+    var audioLevel: Float { recorder.level }
+
     private func start() {
         guard phase == .idle else { return }
         // Same keys as the @AppStorage settings; empty UID = system default microphone.

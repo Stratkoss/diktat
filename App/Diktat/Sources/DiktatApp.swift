@@ -40,7 +40,7 @@ private struct MenuBarIcon: View {
     var body: some View {
         icon
             .accessibilityLabel("Diktat")
-            .onChange(of: dictation.phase) { _, phase in overlay.update(phase) }
+            .onChange(of: dictation.phase) { [dictation] _, phase in overlay.update(phase) { dictation.audioLevel } }
             .task {
                 if monitor == nil {
                     let monitor = HotkeyMonitor { [models, dictation, openWindow] action in

@@ -1,3 +1,4 @@
+import Accelerate
 import AVFoundation
 import CoreAudio
 import FluidAudio
@@ -23,6 +24,9 @@ final class Recorder {
     private var sampleRate: Double = 16_000
     /// Channel 0 at the hardware rate; converted once in `stop()` so the resampler sees one continuous signal.
     private let captured = OSAllocatedUnfairLock(initialState: [Float]())
+    /// RMS of the latest buffer, for the on-screen level meter.
+    private let latestLevel = OSAllocatedUnfairLock(initialState: Float(0))
+    var level: Float { latestLevel.withLock { $0 } }
 
     func start(deviceUID: String?) throws {
         _ = try? stop()
@@ -39,8 +43,13 @@ final class Recorder {
         sampleRate = format.sampleRate
         let limit = Int(Self.maxDuration * format.sampleRate)
         captured.withLock { $0 = [] }
-        input.installTap(onBus: 0, bufferSize: 4096, format: format) { [captured] buffer, _ in
+        latestLevel.withLock { $0 = 0 }
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { [captured, latestLevel] buffer, _ in
             guard let channel = buffer.floatChannelData?[0] else { return }
+            var rms: Float = 0
+            vDSP_rmsqv(channel, 1, &rms, vDSP_Length(buffer.frameLength))
+            let level = rms
+            latestLevel.withLock { $0 = level }
             let chunk = Array(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
             captured.withLock { if $0.count < limit { $0.append(contentsOf: chunk.prefix(limit - $0.count)) } }
         }

@@ -10,7 +10,7 @@ Automaticky ověřeno: `make test` (37), `make check-network` + self-test, `make
 
 ## Diktování
 - [ ] TextEdit, Notes, Terminál, Safari: podržet Ctrl, „Dobrý den, tohle je test diktování.“, pustit → vloží se do ~1 s.
-- [ ] Při nahrávání je dole uprostřed obrazovky (té s kurzorem myši) pilulka „Diktuji…“, při přepisu „Přepisuji…“; nebere fokus, text se vloží do původní aplikace, i na celoobrazovkové aplikaci.
+- [ ] Při nahrávání je dole uprostřed obrazovky (té s kurzorem myši) kruh, který se zvětšuje podle hlasitosti hlasu (ticho = malý); při přepisu točící se oblouk; nebere fokus, text se vloží do původní aplikace, i na celoobrazovkové aplikaci.
 - [ ] Ctrl+C, Ctrl+A v Terminálu → žádná oranžová tečka mikrofonu, nic se nevloží.
 - [ ] Ctrl+klik (kontextové menu) a Ctrl+scroll → nenahrává.
 - [ ] Ctrl podržet a mlčet → nic se nevloží, nic v historii.
