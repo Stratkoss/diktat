@@ -19,7 +19,7 @@ Lokální diktování pro macOS, primárně česky: podržíš Control, mluvíš
 - `docs/`: návrh, plán, výběr modelu, dluh, backlog, ruční checklist
 
 ## Architektura
-Systémové věci (klávesa, mikrofon, FluidAudio, schránka, okna) jsou v aplikaci, rozhodovací logika v `DiktatCore`. Tok: `HotkeyMonitor` → `HotkeyGate` → `Dictation` (`Recorder` → `AsrManager.transcribe(language: .czech)` → `finalText` + slovník → `Paster`) → `HistoryStore`. Data v `~/Library/Application Support/Diktat/`.
+Systémové věci (klávesa, mikrofon, FluidAudio, schránka, okna) jsou v aplikaci, rozhodovací logika v `DiktatCore`. Tok: `HotkeyMonitor` → `HotkeyGate` → `Dictation` (`Recorder` → `AsrManager.transcribe(language: .czech)` → `finalText` + slovník → `Paster`) → `HistoryStore`. Hlavní okno (Dock): `MainView` = `HistoryView` (ověřování) + `StatsView` (statistiky, WER z `Stats.swift`). Data v `~/Library/Application Support/Diktat/`.
 
 ## Pravidla pro každou změnu
 - Žádné síťové API (`URLSession`, `URLRequest`, `NWConnection`, `import Network`, `AsrModels.load(`, `ModelHub`, `downloadAndLoad`, …). Model se při startu načítá jen `AsrModels.loadLocal`. Zakázaná slova nepsat ani do komentářů (skript je hledá textově).

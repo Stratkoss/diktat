@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct DiktatApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var models: ModelManager
     @State private var dictation: Dictation
 
@@ -15,12 +16,12 @@ struct DiktatApp: App {
         MenuBarExtra {
             MenuContent(dictation: dictation)
         } label: {
-            MenuBarIcon(models: models, dictation: dictation)
+            MenuBarIcon(models: models, dictation: dictation, delegate: delegate)
         }
 
-        Window("Diktat", id: "onboarding") { OnboardingView(models: models) }
+        Window("Oprávnění a model", id: "onboarding") { OnboardingView(models: models) }
             .windowResizability(.contentSize)
-        Window("Historie", id: "history") { HistoryView(dictation: dictation) }
+        Window("Diktat", id: "history") { MainView(dictation: dictation) }
         Window("Slovník", id: "vocabulary") { VocabularyView() }
         Window("Nastavení", id: "settings") { SettingsView(dictation: dictation) }
             .windowResizability(.contentSize)
@@ -33,6 +34,7 @@ struct DiktatApp: App {
 private struct MenuBarIcon: View {
     let models: ModelManager
     let dictation: Dictation
+    let delegate: AppDelegate
     @Environment(\.openWindow) private var openWindow
     @State private var monitor: HotkeyMonitor?
     @State private var overlay = RecordingOverlay()
@@ -42,6 +44,10 @@ private struct MenuBarIcon: View {
             .accessibilityLabel("Diktat")
             .onChange(of: dictation.phase) { [dictation] _, phase in overlay.update(phase) { dictation.audioLevel } }
             .task {
+                delegate.openMain = { [openWindow] in
+                    openWindow(id: "history")
+                    NSApp.activate()
+                }
                 if monitor == nil {
                     let monitor = HotkeyMonitor { [models, dictation, openWindow] action in
                         // Without Accessibility the cancel keys may not arrive and the paste would be dropped.
@@ -88,7 +94,7 @@ private struct MenuContent: View {
             Text(notice)
             Divider()
         }
-        Button("Historie…") { show("history") }
+        Button("Ověřování a statistiky…") { show("history") }
         Button("Slovník…") { show("vocabulary") }
         Button("Nastavení…") { show("settings") }
         Button("Nastavení oprávnění…") { show("onboarding") }
