@@ -139,7 +139,8 @@ Diktat itself uploads nothing. What you do with the folder is up to you.
      ([FluidInference/parakeet-ultra-coreml](https://huggingface.co/FluidInference/parakeet-ultra-coreml)), CC BY 4.0.
 
   Diktat uses these weights unmodified.
-- [FluidAudio](https://github.com/FluidInference/FluidAudio), Apache-2.0.
+- [FluidAudio](https://github.com/FluidInference/FluidAudio), Apache-2.0. The app bundle ships
+  FluidAudio's LICENSE and the third-party notices of the code it links in `Contents/Resources/ThirdPartyLicenses/`.
 
 ## License
 

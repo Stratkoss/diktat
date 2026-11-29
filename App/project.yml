@@ -32,11 +32,22 @@ targets:
         excludes:
           - Info.plist
           - Diktat.entitlements
+          - ThirdPartyLicenses
+      - path: Diktat/Resources/ThirdPartyLicenses
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: DiktatCore
         product: DiktatCore
       - package: FluidAudio
         product: FluidAudio
+    postBuildScripts:
+      # FluidAudio links a LuxTTS data bundle (GPL-3.0 / CC-BY-SA content) that Diktat never uses; keep it out of the app.
+      - name: Odebrat nepoužívaná data LuxTTS
+        basedOnDependencyAnalysis: false
+        inputFiles:  # orders the script after the package bundle is copied in
+          - $(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Resources/FluidAudio_LuxTtsG2pResources.bundle
+        script: rm -rf "$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Resources/FluidAudio_LuxTtsG2pResources.bundle"
     settings:
       base:
         PRODUCT_NAME: Diktat
