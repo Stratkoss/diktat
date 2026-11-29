@@ -11,6 +11,8 @@ final class Dictation {
 
     var phase: Phase = .idle
     var lastNotice: String?
+    /// Bumped whenever the history changes outside the History window, so it can reload.
+    private(set) var historyRevision = 0
 
     private let models: ModelManager
     @ObservationIgnored private let recorder = Recorder()
@@ -31,6 +33,8 @@ final class Dictation {
         case .finish: finish()
         }
     }
+
+    func historyDidChange() { historyRevision += 1 }
 
     private func start() {
         guard phase == .idle else { return }
@@ -102,6 +106,7 @@ final class Dictation {
             rawText: raw, text: text, verified: false)
         do {
             try HistoryStore(directory: Paths.history).add(recording, wav: wavData(samples: samples))
+            historyDidChange()
         } catch {
             lastNotice = "Historie se neuložila: \(error.localizedDescription)"
         }

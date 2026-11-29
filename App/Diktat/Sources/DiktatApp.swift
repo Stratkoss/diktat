@@ -20,10 +20,12 @@ struct DiktatApp: App {
 
         Window("Diktat", id: "onboarding") { OnboardingView(models: models) }
             .windowResizability(.contentSize)
-        Window("Historie", id: "history") { Text("…").padding() }
-        Window("Slovník", id: "vocabulary") { Text("…").padding() }
-        Window("Nastavení", id: "settings") { Text("…").padding() }
-        Window("O aplikaci", id: "about") { Text("…").padding() }
+        Window("Historie", id: "history") { HistoryView(dictation: dictation) }
+        Window("Slovník", id: "vocabulary") { VocabularyView() }
+        Window("Nastavení", id: "settings") { SettingsView(dictation: dictation) }
+            .windowResizability(.contentSize)
+        Window("O aplikaci", id: "about") { AboutView() }
+            .windowResizability(.contentSize)
     }
 }
 
