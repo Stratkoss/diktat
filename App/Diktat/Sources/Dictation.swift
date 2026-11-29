@@ -97,6 +97,8 @@ final class Dictation {
             // Nowhere else to keep it, so the clipboard is deliberately not restored.
             Paster.putOnClipboard(text)
             lastNotice = "Zabezpečené pole – text nevložen, je ve schránce."
+        case .noAccessibility:
+            lastNotice = "Chybí oprávnění Zpřístupnění – text je ve schránce."
         }
         // After the paste outcome, which would otherwise clear it.
         if let backup = read?.backup { lastNotice = "Soubor byl poškozený, záloha: \(backup.lastPathComponent)" }

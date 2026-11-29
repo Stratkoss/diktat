@@ -42,7 +42,8 @@ private struct MenuBarIcon: View {
             .task {
                 if monitor == nil {
                     let monitor = HotkeyMonitor { [models, dictation, openWindow] action in
-                        if action == .start, models.state != .ready {
+                        // Without Accessibility the cancel keys may not arrive and the paste would be dropped.
+                        if action == .start, models.state != .ready || !Permissions.accessibility {
                             openWindow(id: "onboarding")
                             NSApp.activate()
                         } else {

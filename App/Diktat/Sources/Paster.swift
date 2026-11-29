@@ -1,7 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 
-enum PasteOutcome { case pasted, blockedSecureInput }
+enum PasteOutcome { case pasted, blockedSecureInput, noAccessibility }
 
 /// Pastes through the clipboard with a synthetic ⌘V, then puts the user's clipboard back.
 @MainActor
@@ -9,6 +9,12 @@ enum Paster {
     static func paste(_ text: String) -> PasteOutcome {
         // A password field is focused: synthetic keystrokes would be swallowed or land somewhere unexpected.
         guard !IsSecureEventInputEnabled() else { return .blockedSecureInput }
+
+        // Untrusted, the synthetic ⌘V is dropped without an error; leave the text where the user can paste it.
+        guard AXIsProcessTrusted() else {
+            putOnClipboard(text)
+            return .noAccessibility
+        }
 
         let pasteboard = NSPasteboard.general
         let saved = (pasteboard.pasteboardItems ?? []).map { item in
