@@ -102,8 +102,10 @@ final class Dictation {
         case .noTextField:
             lastNotice = "Nenašel jsem textové pole – text je ve schránce."
         }
-        // After the paste outcome, which would otherwise clear it.
-        if let backup = read?.backup { lastNotice = "Soubor byl poškozený, záloha: \(backup.lastPathComponent)" }
+        // Appended, so a "text je ve schránce" notice is not lost.
+        if let backup = read?.backup {
+            lastNotice = [lastNotice, "Soubor byl poškozený, záloha: \(backup.lastPathComponent)"].compactMap { $0 }.joined(separator: " ")
+        }
 
         guard saveHistory else { return }
         let recording = Recording(
