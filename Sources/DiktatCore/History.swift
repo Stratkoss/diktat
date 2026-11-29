@@ -33,7 +33,13 @@ public struct HistoryStore: Sendable {
 
     /// Od nejnovějšího.
     public func load() throws -> [Recording] {
-        try readJSON([Recording].self, from: indexURL, default: []).sorted { $0.date > $1.date }
+        try loadReportingBackup().recordings
+    }
+
+    /// Jako `load`, navíc URL zálohy, pokud byl `index.json` poškozený.
+    public func loadReportingBackup() throws -> (recordings: [Recording], backup: URL?) {
+        let r = try readJSONReportingBackup([Recording].self, from: indexURL, default: [])
+        return (r.value.sorted { $0.date > $1.date }, r.backup)
     }
 
     /// WAV se zapíše dřív než index, aby index nikdy neodkazoval na neexistující audio.

@@ -50,3 +50,17 @@ private func makeTempDir() throws -> URL {
     #expect(String(decoding: try Data(contentsOf: url), as: UTF8.self).contains("2023-11-14T22:13:20Z"))
     #expect(try readJSON([Date].self, from: url, default: []) == [d])
 }
+@Test func reportsBackupOfCorruptFile() throws {
+    let dir = try makeTempDir()
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let url = dir.appending(path: "x.json")
+    let original = Data("garbage".utf8)
+    try original.write(to: url)
+    let corrupt = try readJSONReportingBackup([String].self, from: url, default: [])
+    #expect(corrupt.value == [])
+    let backup = try #require(corrupt.backup)
+    #expect(try Data(contentsOf: backup) == original)
+    let missing = try readJSONReportingBackup([String].self, from: dir.appending(path: "y.json"), default: ["d"])
+    #expect(missing.value == ["d"])
+    #expect(missing.backup == nil)
+}

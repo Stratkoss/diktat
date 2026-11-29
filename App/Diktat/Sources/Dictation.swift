@@ -85,8 +85,8 @@ final class Dictation {
     }
 
     private func deliver(raw: String, samples: [Float]) {
-        let vocabulary = (try? readJSON([VocabularyEntry].self, from: Paths.vocabulary, default: [])) ?? []
-        guard let text = finalText(raw: raw, vocabulary: vocabulary) else { return }
+        let read = try? readJSONReportingBackup([VocabularyEntry].self, from: Paths.vocabulary, default: [])
+        guard let text = finalText(raw: raw, vocabulary: read?.value ?? []) else { return }
 
         let saveHistory = UserDefaults.standard.object(forKey: "saveHistory") as? Bool ?? true
         switch Paster.paste(text) {
@@ -99,6 +99,8 @@ final class Dictation {
             NSPasteboard.general.setString(text, forType: .string)
             lastNotice = "Zabezpečené pole – text nevložen, je ve schránce."
         }
+        // After the paste outcome, which would otherwise clear it.
+        if let backup = read?.backup { lastNotice = "Soubor byl poškozený, záloha: \(backup.lastPathComponent)" }
 
         guard saveHistory else { return }
         let recording = Recording(

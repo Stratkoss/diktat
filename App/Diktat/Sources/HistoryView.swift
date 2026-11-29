@@ -50,7 +50,13 @@ struct HistoryView: View {
     private func fail(_ error: Error) { notice = ("Chyba", error.localizedDescription) }
 
     private func reload() {
-        do { recordings = try store.load() } catch { fail(error) }
+        do {
+            let loaded = try store.loadReportingBackup()
+            recordings = loaded.recordings
+            if let backup = loaded.backup {
+                notice = ("Historie", "Soubor byl poškozený, záloha: \(backup.lastPathComponent)")
+            }
+        } catch { fail(error) }
     }
 
     private func save(_ r: Recording) {

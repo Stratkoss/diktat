@@ -60,9 +60,10 @@ struct VocabularyView: View {
 
     private func load() {
         do {
-            rows = try readJSON([VocabularyEntry].self, from: Paths.vocabulary, default: [])
-                .map { Row(from: $0.from, to: $0.to) }
+            let read = try readJSONReportingBackup([VocabularyEntry].self, from: Paths.vocabulary, default: [])
+            rows = read.value.map { Row(from: $0.from, to: $0.to) }
             loaded = true
+            if let backup = read.backup { self.error = "Soubor byl poškozený, záloha: \(backup.lastPathComponent)" }
         } catch {
             self.error = error.localizedDescription
         }
