@@ -64,3 +64,24 @@ private func rec(_ day: Int, _ raw: String, _ text: String, verified: Bool, dura
     #expect([0, 1, 2, 4, 5, 22].map { czechCount($0, "chyba", "chyby", "chyb") }
         == ["0 chyb", "1 chyba", "2 chyby", "4 chyby", "5 chyb", "22 chyb"])
 }
+
+@Test func wordDiffShowsReplacement() {
+    #expect(wordDiff(from: "Zdravím testů, jak to funguje.", to: "Zdravím testuju, jak to funguje.") == [
+        DiffToken("Zdravím", .same), DiffToken("testů,", .removed), DiffToken("testuju,", .added),
+        DiffToken("jak", .same), DiffToken("to", .same), DiffToken("funguje.", .same),
+    ])
+}
+
+@Test func wordDiffPunctuationOnlyChangeIsSameShownCorrected() {
+    #expect(wordDiff(from: "ahoj jak se máš", to: "Ahoj, jak se máš?") == [
+        DiffToken("Ahoj,", .same), DiffToken("jak", .same), DiffToken("se", .same), DiffToken("máš?", .same),
+    ])
+}
+
+@Test func wordDiffInsertAndDelete() {
+    #expect(wordDiff(from: "jest tu jestli", to: "testuju jestli to") == [
+        DiffToken("jest", .removed), DiffToken("tu", .removed), DiffToken("testuju", .added),
+        DiffToken("jestli", .same), DiffToken("to", .added),
+    ])
+    #expect(wordDiff(from: "", to: "") == [])
+}

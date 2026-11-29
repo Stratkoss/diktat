@@ -85,3 +85,42 @@ public func dailyStats(_ recordings: [Recording], calendar: Calendar = .current)
 public func czechCount(_ n: Int, _ one: String, _ few: String, _ many: String) -> String {
     "\(n) " + (n == 1 ? one : (2...4).contains(n) ? few : many)
 }
+
+public struct DiffToken: Equatable, Sendable {
+    public enum Kind: Sendable { case same, removed, added }
+    public let text: String
+    public let kind: Kind
+
+    public init(_ text: String, _ kind: Kind) {
+        self.text = text
+        self.kind = kind
+    }
+}
+
+/// Word diff for showing a correction: words compare like in `wordErrors` (case and edge punctuation ignored),
+/// unchanged words show as corrected; removed words come before the added ones that replace them.
+public func wordDiff(from original: String, to corrected: String) -> [DiffToken] {
+    let a = original.split(whereSeparator: \.isWhitespace).map(String.init)
+    let b = corrected.split(whereSeparator: \.isWhitespace).map(String.init)
+    func key(_ token: String) -> String { normalizedWords(token).first ?? token }
+    let ka = a.map(key), kb = b.map(key)
+    // lcs[i][j] = longest common subsequence of ka[i...] and kb[j...]
+    var lcs = Array(repeating: Array(repeating: 0, count: kb.count + 1), count: ka.count + 1)
+    for i in stride(from: ka.count - 1, through: 0, by: -1) {
+        for j in stride(from: kb.count - 1, through: 0, by: -1) {
+            lcs[i][j] = ka[i] == kb[j] ? lcs[i + 1][j + 1] + 1 : max(lcs[i + 1][j], lcs[i][j + 1])
+        }
+    }
+    var out: [DiffToken] = []
+    var i = 0, j = 0
+    while i < a.count || j < b.count {
+        if i < a.count, j < b.count, ka[i] == kb[j] {
+            out.append(DiffToken(b[j], .same)); i += 1; j += 1
+        } else if i < a.count, j == b.count || lcs[i + 1][j] >= lcs[i][j + 1] {
+            out.append(DiffToken(a[i], .removed)); i += 1
+        } else {
+            out.append(DiffToken(b[j], .added)); j += 1
+        }
+    }
+    return out
+}
