@@ -46,6 +46,19 @@ Pravidlo: nižší FLEURS WER vyhrává; rozdíl ≤ 0,5 p. b. → `ultra`.
 
 **Volba: `.ultra`** (hodnota pro `ModelManager.version` v Task 7).
 
+## Původ a licence modelu `.ultra`
+
+Ověřeno 2026-11-29 z karet modelů na Hugging Face a z FluidAudio `Documentation/ASR/ParakeetUltra.md:3-5`.
+
+| Krok | Repozitář | Licence (karta modelu) |
+|------|-----------|------------------------|
+| Výchozí model | [nvidia/parakeet-tdt-0.6b-v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) | CC BY 4.0 |
+| Post-training (jiné váhy, stejná architektura i tokenizer) | [moondream/parakeet-ultra](https://huggingface.co/moondream/parakeet-ultra) | CC BY 4.0 (`license: cc-by-4.0`, „License is CC-BY-4.0, same as the original.“) |
+| Převod do Core ML (int8 encoder) | [FluidInference/parakeet-ultra-coreml](https://huggingface.co/FluidInference/parakeet-ultra-coreml) | CC BY 4.0 (`license: cc-by-4.0`, `base_model: moondream/parakeet-ultra`) |
+
+Ani jeden z obou odvozených repozitářů nemá soubor LICENSE. Licence je uvedená jen v metadatech karty
+a v jejím textu. Diktat váhy nemění. Atribuce je v README a v okně O aplikaci.
+
 ## Síť a FluidAudio
 
 ### 2026-11-29 – statický audit: načtení a přepis bez sítě

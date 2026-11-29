@@ -2,7 +2,7 @@
 
 Local push-to-talk dictation for macOS, Czech first. Hold Control, speak, let go: the text
 is pasted where your cursor is. Speech recognition runs on your Mac's Neural Engine
-(NVIDIA Parakeet via [FluidAudio](https://github.com/FluidInference/FluidAudio)).
+(Parakeet Ultra, a post-trained NVIDIA Parakeet v3, via [FluidAudio](https://github.com/FluidInference/FluidAudio)).
 Your voice and your text never leave the Mac.
 
 ## Why
@@ -129,11 +129,16 @@ Diktat itself uploads nothing. What you do with the folder is up to you.
 
 ## Attribution
 
-- Speech model: NVIDIA Parakeet TDT 0.6B v3
-  ([nvidia/parakeet-tdt-0.6b-v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3)),
-  licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Diktat uses the
-  Parakeet Ultra CoreML conversion by FluidInference
-  ([FluidInference/parakeet-ultra-coreml](https://huggingface.co/FluidInference/parakeet-ultra-coreml)).
+- Speech model: Parakeet Ultra, a chain of three works, each licensed
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+  1. NVIDIA Parakeet TDT 0.6B v3
+     ([nvidia/parakeet-tdt-0.6b-v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3)), CC BY 4.0.
+  2. Post-trained by moondream (changed weights, same architecture and tokenizer)
+     ([moondream/parakeet-ultra](https://huggingface.co/moondream/parakeet-ultra)), CC BY 4.0.
+  3. Converted to Core ML by FluidInference (int8 encoder)
+     ([FluidInference/parakeet-ultra-coreml](https://huggingface.co/FluidInference/parakeet-ultra-coreml)), CC BY 4.0.
+
+  Diktat uses these weights unmodified.
 - [FluidAudio](https://github.com/FluidInference/FluidAudio), Apache-2.0.
 
 ## License
@@ -143,7 +148,7 @@ Diktat itself uploads nothing. What you do with the folder is up to you.
 ## Česky
 
 Diktat je lokální diktování pro macOS, primárně česky. Podržíš Control, mluvíš, pustíš
-a text se vloží tam, kde je kurzor. Přepis běží na Neural Engine tvého Macu (Parakeet přes
+a text se vloží tam, kde je kurzor. Přepis běží na Neural Engine tvého Macu (Parakeet Ultra přes
 FluidAudio) a hlas ani text Mac nikdy neopustí. Síť se použije jen jednou, na stažení modelu,
 které spustíš sám. Každé diktování se uloží do historie, kde jde přepis opravit a označit
 jako ověřený. Ověřené záznamy jdou exportovat jako dataset pro doladění modelu (manifest NeMo).

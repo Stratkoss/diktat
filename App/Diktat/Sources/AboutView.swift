@@ -9,8 +9,9 @@ struct AboutView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Diktat").font(.title.bold())
             Text("Verze \(version)").foregroundStyle(.secondary)
-            Text("Rozpoznávání řeči: NVIDIA Parakeet (CC BY 4.0) přes FluidAudio (Apache-2.0)")
+            Text("Rozpoznávání řeči: Parakeet Ultra (NVIDIA Parakeet v3 dotrénovaný moondream, Core ML od FluidInference, vše CC BY 4.0) přes FluidAudio (Apache-2.0)")
             Link("Model Parakeet (CC BY 4.0)", destination: URL(string: "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3")!)
+            Link("Parakeet Ultra od moondream (CC BY 4.0)", destination: URL(string: "https://huggingface.co/moondream/parakeet-ultra")!)
             Link("FluidAudio (Apache-2.0)", destination: URL(string: "https://github.com/FluidInference/FluidAudio")!)
             Link("Diktat (MIT)", destination: URL(string: "https://github.com/Stratkoss/diktat")!)
             Text("Diktat běží celý na tomhle Macu: zvuk ani text nikam neposílá.")
