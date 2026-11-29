@@ -43,25 +43,34 @@ final class HotkeyMonitor {
             send(.controlDown(at: ProcessInfo.processInfo.systemUptime))
             startTimer()
         } else if !control && controlHeld {
-            controlHeld = false
-            stopTimer()
-            send(.controlUp(at: ProcessInfo.processInfo.systemUptime))
+            controlReleased()
         }
         if control && !flags.isDisjoint(with: [.shift, .option, .command, .function]) {
             send(.otherModifierDown)
         }
     }
 
+    private func controlReleased() {
+        controlHeld = false
+        stopTimer()
+        send(.controlUp(at: ProcessInfo.processInfo.systemUptime))
+    }
+
     private func send(_ event: HotkeyEvent) {
         guard let action = gate.handle(event) else { return }
-        if action == .start { stopTimer() }
         onAction(action)
+    }
+
+    // Runs while Control is held, recording included: a missed flagsChanged must not keep the mic on until the cap.
+    private func tick() {
+        guard NSEvent.modifierFlags.contains(.control) else { return controlReleased() }
+        send(.tick(at: ProcessInfo.processInfo.systemUptime))
     }
 
     private func startTimer() {
         stopTimer()
         let timer = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.send(.tick(at: ProcessInfo.processInfo.systemUptime)) }
+            MainActor.assumeIsolated { self?.tick() }
         }
         RunLoop.main.add(timer, forMode: .common)  // keeps ticking while a menu is open
         self.timer = timer
