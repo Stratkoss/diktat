@@ -7,7 +7,7 @@ Lokální diktování pro macOS, primárně česky: podržíš Control, mluvíš
 - `make test`: testy balíčku `DiktatCore` (Swift Testing)
 - `make check-network`: selže, když se síťové API objeví mimo `ModelManager.swift`
 - `bash scripts/check-no-network.sh --self-test`: test samotného skriptu
-- `make build-app` / `make run-app`: XcodeGen + Debug build aplikace
+- `make build-app` / `make run-app`: XcodeGen + Debug build aplikace; podepisuje certifikátem „Apple Development“, když je v klíčence (stabilní povolení Zpřístupnění), jinak ad-hoc
 
 ## Struktura repa
 - `Sources/DiktatCore/`: čistá logika (slovník, WAV, JSON soubory, historie, export, automat klávesy)
@@ -30,8 +30,8 @@ Systémové věci (klávesa, mikrofon, FluidAudio, schránka, okna) jsou v aplik
 Před commitem `make test && make check-network`; u změn aplikace i `make build-app`. Chování s klávesou, mikrofonem a schránkou ověřuje člověk podle `docs/manual-checklist.md`.
 
 ## Stav
-- Hotovo (2026-11-29): v1 na větvi `feat/v1`: diktování, historie s opravami, slovník, export NeMo, onboarding, kontrola sítě v CI, README.
-- Otevřené: ruční test podle checklistu, merge do `main`, vydání (zip, bez notarizace). Dluh v `docs/KNOWN_DEBT.md`.
+- Hotovo (2026-11-29): v1 v `main`: diktování, historie s opravami, slovník, export NeMo, onboarding, kontrola sítě v CI, README.
+- Otevřené: ruční test podle checklistu, vydání (zip, bez notarizace). Dluh v `docs/KNOWN_DEBT.md`.
 
 ## Kde číst dál
 | Téma | Soubor |

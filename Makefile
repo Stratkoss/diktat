@@ -24,8 +24,12 @@ xcodegen:
 	brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
 	cd App && xcodegen
 
+# A stable certificate keeps the macOS Accessibility grant across rebuilds; ad-hoc ("-") changes every build.
+SIGN_CERT := $(shell security find-certificate -c "Apple Development" -p 2>/dev/null | openssl x509 -noout -subject 2>/dev/null | sed -n 's/.*OU *= *\([A-Z0-9]*\).*/\1/p')
+SIGN_FLAGS := $(if $(SIGN_CERT),CODE_SIGN_IDENTITY="Apple Development" DEVELOPMENT_TEAM=$(SIGN_CERT),CODE_SIGN_IDENTITY="-")
+
 build-app: xcodegen
-	cd App && DEVELOPER_DIR=$(DEVELOPER_DIR_XCODE) xcodebuild -scheme Diktat -configuration Debug -derivedDataPath DerivedData build
+	cd App && DEVELOPER_DIR=$(DEVELOPER_DIR_XCODE) xcodebuild -scheme Diktat -configuration Debug -derivedDataPath DerivedData $(SIGN_FLAGS) build
 
 run-app:
 	open $(APP_DERIVED_DATA)/Build/Products/Debug/Diktat.app

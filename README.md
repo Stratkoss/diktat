@@ -56,7 +56,8 @@ make run-app
 
 `make test` runs the unit tests of the core logic, `make help` lists all targets.
 
-The app is ad-hoc signed and not notarized. If you get a zip from GitHub Releases instead,
+`make build-app` signs with your "Apple Development" certificate when the keychain has one,
+otherwise ad-hoc. The app is not notarized. If you get a zip from GitHub Releases instead,
 open it the first time with right-click → Open.
 
 ## First run
@@ -69,9 +70,11 @@ Diktat lives in the menu bar. On first start it opens a setup window:
 3. **Accessibility**: needed for the global Control key and for pasting. Open System Settings →
    Privacy & Security → Accessibility and enable Diktat.
 
-Because the app is ad-hoc signed, macOS may ask for Accessibility again after each rebuild.
-If dictation stops pasting, remove Diktat from the Accessibility list and add it again
-(menu bar → "Nastavení oprávnění…").
+After granting Accessibility, quit and reopen Diktat once so the Control key monitor starts.
+
+An ad-hoc signed build gets a new identity on every rebuild, so macOS silently denies the old
+Accessibility grant (the switch in System Settings still looks on). Sign with a development
+certificate, or reset the grant: `tccutil reset Accessibility com.stratkoss.diktat`.
 
 ## Verify it yourself
 
