@@ -31,5 +31,11 @@ SIGN_FLAGS := $(if $(SIGN_CERT),CODE_SIGN_IDENTITY="Apple Development" DEVELOPME
 build-app: xcodegen
 	cd App && DEVELOPER_DIR=$(DEVELOPER_DIR_XCODE) xcodebuild -scheme Diktat -configuration Debug -derivedDataPath DerivedData $(SIGN_FLAGS) build
 
+release-app: xcodegen
+	cd App && DEVELOPER_DIR=$(DEVELOPER_DIR_XCODE) xcodebuild -scheme Diktat -configuration Release -derivedDataPath DerivedData $(SIGN_FLAGS) build
+
+dmg: release-app ## Release build zabalený do build/Diktat-<verze>.dmg (rozložení okna nastaví Finder)
+	scripts/make-dmg.sh
+
 run-app:
 	open $(APP_DERIVED_DATA)/Build/Products/Debug/Diktat.app

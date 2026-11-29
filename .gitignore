@@ -4,3 +4,4 @@ App/*.xcodeproj
 .DS_Store
 .worktrees/
 .superpowers/
+build/

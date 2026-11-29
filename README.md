@@ -55,6 +55,9 @@ make run-app
 ```
 
 `make test` runs the unit tests of the core logic, `make help` lists all targets.
+`make dmg` builds a Release app and packs it into `build/Diktat-<version>.dmg` with a
+drag-to-Applications window (system tools only; Finder sets the window layout, so macOS may ask
+once to let your terminal control Finder).
 
 `make build-app` signs with your "Apple Development" certificate when the keychain has one,
 otherwise ad-hoc. The app is not notarized. If you get a zip from GitHub Releases instead,

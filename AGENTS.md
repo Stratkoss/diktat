@@ -8,6 +8,8 @@ Lokální diktování pro macOS, primárně česky: podržíš Control, mluvíš
 - `make check-network`: selže, když se síťové API objeví mimo `ModelManager.swift`
 - `bash scripts/check-no-network.sh --self-test`: test samotného skriptu
 - `make build-app` / `make run-app`: XcodeGen + Debug build aplikace; podepisuje certifikátem „Apple Development“, když je v klíčence (stabilní povolení Zpřístupnění), jinak ad-hoc
+- `make dmg`: Release build + `build/Diktat-<verze>.dmg` (`scripts/make-dmg.sh`, pozadí `scripts/dmg/background.swift`, jen systémové nástroje)
+- Ikona: `App/Diktat/Resources/AppIcon.icon` (Icon Composer, SVG vrstvy v `Assets/`)
 
 ## Struktura repa
 - `Sources/DiktatCore/`: čistá logika (slovník, WAV, JSON soubory, historie, export, automat klávesy)
