@@ -24,7 +24,9 @@ final class ModelManager {
         }
         state = .loading
         do {
-            let models = try await AsrModels.load(from: Self.directory, version: Self.version)
+            // loadLocal, not load: load goes through ModelHub, which re-downloads bundles it cannot open.
+            let (directory, version) = (Self.directory, Self.version)
+            let models = try await Task.detached { try AsrModels.loadLocal(from: directory, version: version) }.value
             let asr = AsrManager(config: .default)
             try await asr.loadModels(models)
             self.asr = asr
