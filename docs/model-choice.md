@@ -91,4 +91,5 @@ a v jejím textu. Diktat váhy nemění. Atribuce je v README a v okně O aplika
 - Zamítnuto: spoléhat jen na dokumentaci FluidAudio. Statický audit je ověřitelný, dokumentace ne.
 - Revidovat, když: se změní verze FluidAudio v `App/project.yml`, nebo když Diktat začne volat jiné API
   FluidAudio (např. zvýhodnění slov přes CTC). Pak audit zopakovat a ověřit živě přes `nettop -p Diktat`
-  s vypnutou Wi-Fi během tří diktování (zatím neprovedeno, dělá uživatel).
+  se zapnutou sítí během tří diktování (žádné spojení), a zvlášť s vypnutou Wi-Fi, že diktování
+  funguje (zatím neprovedeno, dělá uživatel).

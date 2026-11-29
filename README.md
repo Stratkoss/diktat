@@ -18,7 +18,11 @@ is on disk, Diktat works with networking turned off. See [Verify it yourself](#v
   other key while holding Control cancels the recording, so Ctrl+C, Ctrl+A and friends keep
   working. The text is pasted with a simulated ⌘V and your clipboard is restored afterwards.
   In secure input fields (passwords) nothing is pasted; the text stays in the history
-  (or on the clipboard when history is off).
+  (or on the clipboard when history is off). When no text field is focused, or Accessibility
+  is missing, the text is left on the clipboard instead.
+- **Clipboard**: pasting puts the text on the clipboard for a moment. Diktat marks it
+  current-host-only and transient (the [nspasteboard.org](http://nspasteboard.org) types), so
+  Universal Clipboard and clipboard managers that respect those markers should skip it.
 - **History**: every dictation is saved with its audio and the model's transcript. In the
   History window you can play it back, correct the text, mark it as verified ("Ověřeno"),
   and delete one or all recordings.
@@ -73,9 +77,10 @@ If dictation stops pasting, remove Diktat from the Accessibility list and add it
 
 You should not have to trust this README. Four ways to check:
 
-1. **Static check.** The script fails on any networking API in the app's sources
-   (`URLSession`, `URLRequest`, `NWConnection`, `import Network`, `NSURLConnection`,
-   FluidAudio's downloading loaders and `ModelHub`). Only
+1. **Static check.** The script fails if any of these networking APIs appear in the app's
+   sources: `URLSession`, `URLRequest`, `NWConnection`, `import Network`, `NSURLConnection`,
+   and FluidAudio's `downloadAndLoad`, `loadWithAutoRecovery`, `AsrModels.load(` and `ModelHub`.
+   It also fails if it cannot read a source file. Only
    `App/Diktat/Sources/ModelManager.swift` may call `AsrModels.download`, and only from the
    setup button. CI runs it on every push.
 
@@ -89,8 +94,8 @@ You should not have to trust this README. Four ways to check:
    audited for network calls; findings with file and line numbers are in
    [docs/model-choice.md](docs/model-choice.md#síť-a-fluidaudio).
 
-3. **Live.** Turn Wi-Fi off, start Diktat and watch its connections while you dictate a few
-   times. Nothing should appear:
+3. **Live.** With the network **on**, start Diktat and watch its connections while you
+   dictate a few times. Nothing should appear:
 
    ```sh
    nettop -p Diktat
@@ -98,6 +103,7 @@ You should not have to trust this README. Four ways to check:
 
    A firewall such as [Little Snitch](https://www.obdev.at/products/littlesnitch/) or
    LuLu shows the same: no connection attempts except the model download you started.
+   Separately, turn Wi-Fi off and check that dictation still works.
 
 4. **Your data.** Everything Diktat stores is in plain files you can inspect or delete:
 
@@ -110,7 +116,7 @@ You should not have to trust this README. Four ways to check:
 ## Export for training
 
 History → "Exportovat ověřené…" writes only verified recordings to a new folder, in the
-[NVIDIA NeMo](https://docs.nvidia.com/nemo-framework/) manifest format (also usable for
+[NVIDIA NeMo](https://docs.nvidia.com/nemo-framework/) manifest format (easy to convert for
 Whisper fine-tuning):
 
 ```
@@ -154,6 +160,8 @@ FluidAudio) a hlas ani text Mac nikdy neopustí. Síť se použije jen jednou, n
 které spustíš sám. Každé diktování se uloží do historie, kde jde přepis opravit a označit
 jako ověřený. Ověřené záznamy jdou exportovat jako dataset pro doladění modelu (manifest NeMo).
 Slovník opravuje jména a termíny. Že aplikace nic neposílá, si ověříš sám:
-`scripts/check-no-network.sh`, `nettop -p Diktat` s vypnutou Wi-Fi a data v
-`~/Library/Application Support/Diktat/`. Instalace: `brew install xcodegen`, `make build-app`,
+`scripts/check-no-network.sh`, `nettop -p Diktat` při diktování se zapnutou sítí (žádná
+spojení), vypnutá Wi-Fi (diktování dál funguje) a data v `~/Library/Application Support/Diktat/`.
+Text se při vkládání na chvíli objeví ve schránce, označený jen pro tento Mac a jako přechodný,
+takže ho Universal Clipboard a správci schránky, kteří tyto značky respektují, přeskočí. Instalace: `brew install xcodegen`, `make build-app`,
 `make run-app`.
